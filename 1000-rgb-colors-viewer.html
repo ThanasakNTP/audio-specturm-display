@@ -29,7 +29,7 @@
       align-items: center;
     }
     .axis-label {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       color: #aaa;
       text-align: center;
@@ -66,7 +66,7 @@
       border-radius: 6px;
     }
     #blueSlider {                 
-      width: 200px;                                                                                       
+      width: 210px;                                                                                       
       height: 10px;
       cursor: pointer;
       -webkit-appearance: none;
@@ -97,8 +97,16 @@
 
   <div class="grid-wrapper">
     <div></div>
-    <div class="axis-label">0 -->-- Red Level -->-- 9</div>
-    <div class="axis-label y-axis">9 --<-- Green Level --<-- 0</div>
+    <div class="axis-label">
+      <span>0</span>
+      <span style="margin: 0 180px;"> Red Level </span>
+      <span>9</span>
+    </div>
+    <div class="axis-label y-axis">
+      <span>9</span>
+      <span style="margin: 180px 0;"> Green Level </span>
+      <span>0</span>
+    </div>
     <table id="colorTable"></table>
   </div>
 
@@ -110,16 +118,19 @@
     const blueVal = document.getElementById('blueVal');
     const pixelInfo = document.getElementById('pixelInfo');
 
+    // Square Size pixels (Default: 10, Maximum to 32)
+    const size = 10;
+
     // Maps 3-bit (0-7) to 8-bit (0-255)
-    const to8Bit = (val) => Math.round((val * 255) / 9);
+    const to8Bit = (val) => Math.round((val * 255) / (size-1));
     const toHex = (n) => n.toString(16).padStart(2, '0').toUpperCase();
 
     // Build 8x8 table once
     const cells = [];
-    for (let g = 0; g < 10; g++) {
+    for (let g = 0; g < size; g++) {
       const row = table.insertRow();
       cells[g] = [];
-      for (let r = 0; r < 10; r++) {
+      for (let r = 0; r < size; r++) {
         const cell = row.insertCell();
         cell.dataset.r = r;
         cell.dataset.g = g;
@@ -133,9 +144,9 @@
       const b8 = to8Bit(b);
       blueVal.textContent = `${b} (${b8})`;
 
-      for (let g = 0; g < 10; g++) {
+      for (let g = 0; g < size; g++) {
         const g8 = to8Bit(g);
-        for (let r = 0; r < 10; r++) {
+        for (let r = 0; r < size; r++) {
           const r8 = to8Bit(r);
           const cell = cells[g][r];
           cell.style.backgroundColor = `rgb(${r8}, ${g8}, ${b8})`;
@@ -150,7 +161,8 @@
     function showInfo(r, g, b) {
       const [r8, g8, b8] = [to8Bit(r), to8Bit(g), to8Bit(b)];
       const hex = `#${toHex(r8)}${toHex(g8)}${toHex(b8)}`;
-      pixelInfo.textContent = `Color: rgb(${r8}, ${g8}, ${b8}) | Hex: ${hex}`;
+      const numColor = (r * (size*size)) + (g * size) + b;
+      pixelInfo.textContent = `Color: ${numColor} | RGB: ${r8}, ${g8}, ${b8} | Hex: ${hex}`;
     }
 
     slider.addEventListener('input', updateGrid);
