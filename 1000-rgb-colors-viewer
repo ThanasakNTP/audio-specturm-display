@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>1,000 RGB Colors Grid Viewer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+    }
+    .controls {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #282828;
+      padding: 12px 20px;
+      border-radius: 8px;
+    }
+    .grid-wrapper {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .axis-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #aaa;
+      text-align: center;
+    }
+    .y-axis {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+    table {
+      border-collapse: collapse;
+    }
+    td {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgb(0, 0, 0);
+      vertical-align: top;
+      font-size: 10px;
+      font-family: monospace;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    td:hover {
+      transform: scale(1.1);
+      outline: 2px solid #fff;
+      z-index: 2;
+      position: relative;
+    }
+    .info {
+      margin-top: 16px;
+      font-family: monospace;
+      font-size: 16px;
+      background: #282828;
+      padding: 10px 18px;
+      border-radius: 6px;
+    }
+    #blueSlider {                 
+      width: 200px;                                                                                       
+      height: 10px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      background: #555;
+      border: 3px solid #333;
+      border-radius: 4px;
+      outline: none;
+    }
+    #blueSlider::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      appearance:none;
+      width:30px;
+      height:30px;
+      background:#CCC;
+      border:3px solid #777;
+      border-radius:6px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <label for="blueSlider"><strong>Blue Level:</strong></label>
+    <input type="range" id="blueSlider" min="0" max="9" value="0">
+    <span id="blueVal">0 (0)</span>
+  </div>
+
+  <div class="grid-wrapper">
+    <div></div>
+    <div class="axis-label">0 -->-- Red Level -->-- 9</div>
+    <div class="axis-label y-axis">9 --<-- Green Level --<-- 0</div>
+    <table id="colorTable"></table>
+  </div>
+
+  <div class="info" id="pixelInfo">Hover over any square to inspect RGB values</div>
+
+  <script>
+    const table = document.getElementById('colorTable');
+    const slider = document.getElementById('blueSlider');
+    const blueVal = document.getElementById('blueVal');
+    const pixelInfo = document.getElementById('pixelInfo');
+
+    // Maps 3-bit (0-7) to 8-bit (0-255)
+    const to8Bit = (val) => Math.round((val * 255) / 9);
+    const toHex = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+
+    // Build 8x8 table once
+    const cells = [];
+    for (let g = 0; g < 10; g++) {
+      const row = table.insertRow();
+      cells[g] = [];
+      for (let r = 0; r < 10; r++) {
+        const cell = row.insertCell();
+        cell.dataset.r = r;
+        cell.dataset.g = g;
+        cell.addEventListener('mouseenter', () => showInfo(r, g, Number(slider.value)));
+        cells[g][r] = cell;
+      }
+    }
+
+    function updateGrid() {
+      const b = Number(slider.value);
+      const b8 = to8Bit(b);
+      blueVal.textContent = `${b} (${b8})`;
+
+      for (let g = 0; g < 10; g++) {
+        const g8 = to8Bit(g);
+        for (let r = 0; r < 10; r++) {
+          const r8 = to8Bit(r);
+          const cell = cells[g][r];
+          cell.style.backgroundColor = `rgb(${r8}, ${g8}, ${b8})`;
+          // Adjust text contrast based on luminance
+          const luminance = 0.299 * r8 + 0.587 * g8 + 0.114 * b8;
+          cell.style.color = luminance > 130 ? '#000' : '#fff';
+          cell.textContent = `${r},${g},${b}`;
+        }
+      }
+    }
+
+    function showInfo(r, g, b) {
+      const [r8, g8, b8] = [to8Bit(r), to8Bit(g), to8Bit(b)];
+      const hex = `#${toHex(r8)}${toHex(g8)}${toHex(b8)}`;
+      pixelInfo.textContent = `Color: rgb(${r8}, ${g8}, ${b8}) | Hex: ${hex}`;
+    }
+
+    slider.addEventListener('input', updateGrid);
+    updateGrid();
+  </script>
+
+</body>
+</html>
